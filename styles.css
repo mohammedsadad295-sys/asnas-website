@@ -264,6 +264,9 @@ html[lang="ml"] .hero-local { display: none; }
   pointer-events: none;
 }
 .about-portrait img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+@media (prefers-reduced-motion: no-preference) {
+  .about-portrait-frame.portrait-motion img { transform: translateY(var(--portrait-shift, 0%)) scale(1.065); }
+}
 .about-portrait figcaption {
   display: flex;
   flex-wrap: wrap;
@@ -527,8 +530,16 @@ html[lang="ml"] .hero-local { display: none; }
 .footer-bottom p { max-width: 68ch; }
 .footer-bottom a { color: var(--mint); font-weight: 700; }
 @keyframes enter { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
-html.enhanced .reveal { opacity: 0; transform: translateY(16px); transition: opacity .48s ease-out, transform .48s ease-out; }
-html.enhanced .reveal.visible, html.enhanced .reveal:focus-within { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: no-preference) {
+  html.scroll-reveals .reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity .46s ease-out, transform .64s cubic-bezier(.2,.7,.28,1);
+  }
+  html.scroll-reveals .reveal.visible { opacity: 1; transform: translateY(0); }
+  html.scroll-reveals .about-portrait.visible { transition-delay: 90ms; }
+  html.scroll-reveals .reveal:focus-within { opacity: 1; transform: none; transition: none; }
+}
 html[lang="ml"] body,
 :lang(ml).hero-local,
 :lang(ml).language { font-family: "Noto Sans Malayalam", "Nirmala UI", "Malayalam Sangam MN", Kartika, sans-serif; }
@@ -620,5 +631,4 @@ html[lang="ml"] .contact-channel strong { font-size: .94rem; line-height: 1.55; 
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
   .sweep { display: none; }
   .hero-surface.spotlight-active::before, .art-frame.spotlight-active .art-overlay::after { opacity: 0; }
-  html.enhanced .reveal { opacity: 1; transform: none; }
 }

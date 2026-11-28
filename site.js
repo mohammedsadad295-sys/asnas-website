@@ -176,20 +176,52 @@ reducedMotion.addEventListener('change', syncServiceMotion);
 syncServiceMotion();
 
 
-const revealItems = document.querySelectorAll('.reveal');
+const aboutCopy = document.querySelector('.about-body');
+const aboutPortrait = document.querySelector('.about-portrait');
+const portraitFrame = document.querySelector('.about-portrait-frame');
+
 if ('IntersectionObserver' in window && !reducedMotion.matches) {
+  const revealThreshold = .08;
+  const reveal = item => {
+    item.classList.add('visible');
+    observer.unobserve(item);
+  };
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
+      if (!entry.isIntersecting || entry.intersectionRatio < revealThreshold) continue;
+      if (entry.target === aboutPortrait && window.innerWidth > 740) reveal(aboutCopy);
+      reveal(entry.target);
     }
-  }, {threshold: 0.09});
-  revealItems.forEach(item => observer.observe(item));
-} else {
-  revealItems.forEach(item => item.classList.add('visible'));
+  }, { threshold: revealThreshold, rootMargin: '0px 0px -3% 0px' });
+  document.querySelectorAll('.reveal').forEach(item => observer.observe(item));
+  root.classList.add('scroll-reveals');
 }
+
+let portraitMotionFrame = 0;
+function updatePortraitMotion() {
+  portraitMotionFrame = 0;
+  if (reducedMotion.matches) {
+    portraitFrame.classList.remove('portrait-motion');
+    portraitFrame.style.removeProperty('--portrait-shift');
+    return;
+  }
+  const { top, height } = portraitFrame.getBoundingClientRect();
+  const progress = Math.min(1, Math.max(0, (window.innerHeight - top) / (window.innerHeight + height)));
+  const shift = ((progress - .5) * -5).toFixed(2) + '%';
+  portraitFrame.classList.add('portrait-motion');
+  if (portraitFrame.style.getPropertyValue('--portrait-shift') !== shift) {
+    portraitFrame.style.setProperty('--portrait-shift', shift);
+  }
+}
+
+function requestPortraitMotion() {
+  if (!portraitMotionFrame) portraitMotionFrame = requestAnimationFrame(updatePortraitMotion);
+}
+
+window.addEventListener('scroll', requestPortraitMotion, { passive: true });
+window.addEventListener('resize', requestPortraitMotion);
+reducedMotion.addEventListener('change', requestPortraitMotion);
+requestPortraitMotion();
 
 const heroSurface = document.querySelector('.hero-surface');
 const artwork = document.querySelector('#art-frame');
